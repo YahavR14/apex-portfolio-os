@@ -1,0 +1,5 @@
+PRIMARY = "#00c9a7"
+SECONDARY = "#4b8bff"
+DANGER = "#ff4b4b"
+BACKGROUND = "#0b0f19"
+CARD_BG = "rgba(255,255,255,0.05)"
