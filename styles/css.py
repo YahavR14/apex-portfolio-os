@@ -48,6 +48,11 @@ def inject_global_css():
             --r-md: 10px;
             --r-lg: 14px;
             --r-xl: 20px;
+
+            --space-xs: 6px;
+            --space-sm: 10px;
+            --space-md: 14px;
+            --space-lg: 20px;
         }
 
         html, body, .stApp {
@@ -65,13 +70,70 @@ def inject_global_css():
         }
 
         .block-container {
-            padding: 32px 36px 48px !important;
+            padding: 24px 28px 36px !important;
             max-width: 100% !important;
         }
 
         hr {
             border-color: var(--border-subtle) !important;
-            margin: 28px 0 !important;
+            margin: var(--space-lg) 0 !important;
+        }
+
+        /* ---------- Streamlit layout rhythm ---------- */
+
+        [data-testid="stVerticalBlock"] > [data-testid="stVerticalBlock"] {
+            gap: 0.45rem !important;
+        }
+
+        [data-testid="column"] {
+            gap: 0.5rem !important;
+        }
+
+        [data-testid="stMetric"] {
+            background: var(--bg-surface) !important;
+            border: 1px solid var(--border-subtle) !important;
+            border-radius: var(--r-md) !important;
+            padding: 10px 12px !important;
+        }
+
+        [data-testid="stMetricLabel"] {
+            font-family: var(--font-mono) !important;
+            font-size: 10px !important;
+            color: var(--text-muted) !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.08em !important;
+        }
+
+        [data-testid="stMetricValue"] {
+            font-family: var(--font-display) !important;
+            font-size: 1.35rem !important;
+        }
+
+        [data-testid="stPlotlyChart"] {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 4px !important;
+            background: transparent !important;
+            border-bottom: 1px solid var(--border-subtle) !important;
+            margin-bottom: var(--space-md) !important;
+        }
+
+        .stTabs [data-baseweb="tab"] {
+            font-family: var(--font-mono) !important;
+            font-size: 11px !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            color: var(--text-muted) !important;
+            padding: 8px 14px !important;
+            background: transparent !important;
+        }
+
+        .stTabs [aria-selected="true"] {
+            color: var(--text-primary) !important;
+            border-bottom: 2px solid var(--blue) !important;
         }
 
         /* ---------- Inputs ---------- */
@@ -249,8 +311,8 @@ def inject_global_css():
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--r-lg);
-            padding: 20px 22px 18px;
-            min-height: 150px;
+            padding: 16px 18px 14px;
+            min-height: 118px;
         }
 
         .kpi-card.accent-blue { border-top: 2px solid var(--blue); }
@@ -265,14 +327,15 @@ def inject_global_css():
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.11em;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .kpi-value {
             font-family: var(--font-display);
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 700;
             color: var(--text-primary);
+            line-height: 1.15;
         }
 
         .kpi-value.positive {
@@ -284,9 +347,9 @@ def inject_global_css():
         }
 
         .kpi-sub {
-            margin-top: 8px;
+            margin-top: 6px;
             font-family: var(--font-mono);
-            font-size: 11px;
+            font-size: 10.5px;
             color: var(--text-muted);
         }
 
@@ -296,20 +359,20 @@ def inject_global_css():
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--r-lg);
-            padding: 22px 24px;
-            margin-bottom: 20px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
         }
 
         .panel-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 18px;
+            margin-bottom: 12px;
         }
 
         .panel-title {
             font-family: var(--font-display);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             color: var(--text-primary);
         }
@@ -322,22 +385,22 @@ def inject_global_css():
 
         .section-title {
             font-family: var(--font-display);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             color: var(--text-primary);
-            margin-bottom: 14px;
+            margin-bottom: 10px;
         }
 
         /* ---------- Insight Cards ---------- */
 
         .insight-card {
             display: flex;
-            gap: 14px;
+            gap: 12px;
             background: var(--bg-elevated);
             border: 1px solid var(--border-subtle);
             border-radius: var(--r-lg);
-            padding: 16px 18px;
-            margin-bottom: 12px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
         }
 
         .insight-card.success { border-left: 3px solid var(--green); }
@@ -391,7 +454,9 @@ def inject_global_css():
         [data-testid="stDataFrame"] tbody tr td {
             background: var(--bg-surface) !important;
             color: var(--text-primary) !important;
-            font-size: 13px !important;
+            font-size: 12.5px !important;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
         }
 
         [data-testid="stDataFrame"] tbody tr:hover td {
@@ -404,22 +469,23 @@ def inject_global_css():
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            padding-bottom: 20px;
-            margin-bottom: 28px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
             border-bottom: 1px solid var(--border-subtle);
         }
 
         .page-title {
             font-family: var(--font-display);
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 700;
             color: var(--text-primary);
+            line-height: 1.1;
         }
 
         .page-subtitle {
-            font-size: 12.5px;
+            font-size: 12px;
             color: var(--text-muted);
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
         .page-badge {
@@ -443,11 +509,50 @@ def inject_global_css():
             display: inline-block;
         }
 
+        /* ---------- Export cards ---------- */
+
+        .export-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--r-lg);
+            padding: 14px 16px 10px;
+            margin-bottom: 8px;
+        }
+
+        .export-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .export-card-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .export-card-meta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .export-card-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+            margin-bottom: 0;
+        }
+
         /* ---------- Utility ---------- */
 
-        .gap-sm { height: 8px; }
-        .gap-md { height: 16px; }
-        .gap-lg { height: 28px; }
+        .gap-sm { height: 6px; }
+        .gap-md { height: 12px; }
+        .gap-lg { height: 18px; }
 
         ::-webkit-scrollbar {
             width: 5px;
