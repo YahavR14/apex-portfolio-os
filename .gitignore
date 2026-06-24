@@ -4,3 +4,8 @@ data/portfolio.db
 .venv/
 .env
 .DS_Store
+
+# Broker statement uploads — never commit sensitive PDFs
+uploads/
+broker_statements/
+*.statement.pdf

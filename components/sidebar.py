@@ -14,6 +14,7 @@ _NAV_ITEMS = [
     ("Analytics", "◇"),
     ("Watchlist", "◎"),
     ("Transactions", "⇄"),
+    ("Import", "⊕"),
     ("Export", "↗"),
 ]
 

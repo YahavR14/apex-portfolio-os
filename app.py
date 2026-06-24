@@ -13,6 +13,7 @@ from views.analytics    import render_analytics
 from views.watchlist    import render_watchlist
 from views.transactions import render_transactions
 from views.export       import render_export
+from views.imports      import render_imports
 
 from components.sidebar import render_sidebar
 from services.analytics_service import save_snapshot
@@ -42,3 +43,5 @@ elif page == "Transactions":
     render_transactions()
 elif page == "Export":
     render_export()
+elif page == "Import":
+    render_imports()
