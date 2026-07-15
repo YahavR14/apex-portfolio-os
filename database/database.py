@@ -1,4 +1,6 @@
+import json
 import sqlite3
+from datetime import datetime
 from pathlib import Path
 
 DB_PATH = Path("data/portfolio.db")
@@ -7,6 +9,13 @@ DB_PATH = Path("data/portfolio.db")
 def get_connection():
     DB_PATH.parent.mkdir(exist_ok=True)
     return sqlite3.connect(DB_PATH)
+
+
+def _add_column_if_missing(con, table_name, column_name, column_definition):
+    try:
+        con.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {column_definition}")
+    except sqlite3.OperationalError:
+        pass
 
 
 def init_database():
@@ -35,15 +44,65 @@ def init_database():
         """
     )
 
-    try:
-        con.execute("ALTER TABLE transactions ADD COLUMN strategy TEXT")
-    except sqlite3.OperationalError:
-        pass
+    _add_column_if_missing(con, "transactions", "strategy", "TEXT")
+    _add_column_if_missing(con, "transactions", "asset_class", "TEXT")
+    _add_column_if_missing(con, "transactions", "import_batch_id", "INTEGER")
+    _add_column_if_missing(con, "transactions", "import_row_id", "INTEGER")
+    _add_column_if_missing(con, "transactions", "broker", "TEXT")
+    _add_column_if_missing(con, "transactions", "broker_fingerprint", "TEXT")
 
-    try:
-        con.execute("ALTER TABLE transactions ADD COLUMN asset_class TEXT")
-    except sqlite3.OperationalError:
-        pass
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS import_batches (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            broker TEXT,
+            broker_account TEXT,
+            created_at TEXT,
+            status TEXT,
+            source_files TEXT,
+            row_count INTEGER,
+            imported_count INTEGER,
+            duplicate_count INTEGER,
+            manual_review_count INTEGER,
+            confidence_score REAL,
+            notes TEXT
+        )
+        """
+    )
+
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS import_rows (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            batch_id INTEGER,
+            fingerprint TEXT,
+            source_file TEXT,
+            source_row INTEGER,
+            raw_payload TEXT,
+            normalized_type TEXT,
+            duplicate_status TEXT,
+            review_status TEXT,
+            transaction_id INTEGER,
+            created_at TEXT,
+            FOREIGN KEY(batch_id) REFERENCES import_batches(id),
+            FOREIGN KEY(transaction_id) REFERENCES transactions(id)
+        )
+        """
+    )
+
+    con.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_import_rows_fingerprint
+        ON import_rows (fingerprint)
+        """
+    )
+
+    con.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_transactions_broker_fingerprint
+        ON transactions (broker_fingerprint)
+        """
+    )
 
     con.execute(
         """
@@ -89,6 +148,203 @@ def init_database():
 
     con.commit()
     con.close()
+
+
+def _json_text(value):
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def create_import_batch(
+    broker,
+    broker_account=None,
+    status="preview",
+    source_files=None,
+    row_count=0,
+    imported_count=0,
+    duplicate_count=0,
+    manual_review_count=0,
+    confidence_score=None,
+    notes="",
+):
+    con = get_connection()
+    created_at = datetime.utcnow().isoformat(timespec="seconds")
+
+    cur = con.execute(
+        """
+        INSERT INTO import_batches (
+            broker,
+            broker_account,
+            created_at,
+            status,
+            source_files,
+            row_count,
+            imported_count,
+            duplicate_count,
+            manual_review_count,
+            confidence_score,
+            notes
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            broker,
+            broker_account,
+            created_at,
+            status,
+            _json_text(source_files or []),
+            row_count,
+            imported_count,
+            duplicate_count,
+            manual_review_count,
+            confidence_score,
+            notes,
+        ),
+    )
+
+    batch_id = cur.lastrowid
+    con.commit()
+    con.close()
+    return batch_id
+
+
+def insert_import_row(
+    batch_id,
+    fingerprint,
+    source_file,
+    source_row,
+    raw_payload,
+    normalized_type,
+    duplicate_status,
+    review_status="pending",
+    transaction_id=None,
+):
+    con = get_connection()
+    created_at = datetime.utcnow().isoformat(timespec="seconds")
+
+    cur = con.execute(
+        """
+        INSERT INTO import_rows (
+            batch_id,
+            fingerprint,
+            source_file,
+            source_row,
+            raw_payload,
+            normalized_type,
+            duplicate_status,
+            review_status,
+            transaction_id,
+            created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            batch_id,
+            fingerprint,
+            source_file,
+            source_row,
+            _json_text(raw_payload),
+            normalized_type,
+            duplicate_status,
+            review_status,
+            transaction_id,
+            created_at,
+        ),
+    )
+
+    row_id = cur.lastrowid
+    con.commit()
+    con.close()
+    return row_id
+
+
+def fetch_import_batches():
+    con = get_connection()
+
+    rows = con.execute(
+        """
+        SELECT
+            id,
+            broker,
+            broker_account,
+            created_at,
+            status,
+            source_files,
+            row_count,
+            imported_count,
+            duplicate_count,
+            manual_review_count,
+            confidence_score,
+            notes
+        FROM import_batches
+        ORDER BY created_at DESC, id DESC
+        """
+    ).fetchall()
+
+    con.close()
+    return rows
+
+
+def fetch_import_rows(batch_id):
+    con = get_connection()
+
+    rows = con.execute(
+        """
+        SELECT
+            id,
+            batch_id,
+            fingerprint,
+            source_file,
+            source_row,
+            raw_payload,
+            normalized_type,
+            duplicate_status,
+            review_status,
+            transaction_id,
+            created_at
+        FROM import_rows
+        WHERE batch_id = ?
+        ORDER BY source_file ASC, source_row ASC, id ASC
+        """,
+        (batch_id,),
+    ).fetchall()
+
+    con.close()
+    return rows
+
+
+def fingerprint_exists(fingerprint):
+    if not fingerprint:
+        return False
+
+    con = get_connection()
+
+    row = con.execute(
+        """
+        SELECT 1
+        FROM import_rows
+        WHERE fingerprint = ?
+        LIMIT 1
+        """,
+        (fingerprint,),
+    ).fetchone()
+
+    if row is None:
+        row = con.execute(
+            """
+            SELECT 1
+            FROM transactions
+            WHERE broker_fingerprint = ?
+            LIMIT 1
+            """,
+            (fingerprint,),
+        ).fetchone()
+
+    con.close()
+    return row is not None
 
 
 def insert_transaction(

@@ -39,18 +39,17 @@ def _panel_start(title: str, meta: str = "") -> None:
     meta_html = f'<span class="panel-meta">{meta}</span>' if meta else ""
     st.markdown(
         f"""
-        <div class="glass-panel">
-            <div class="panel-header">
-                <div class="panel-title">{title}</div>
-                {meta_html}
-            </div>
+        <div class="panel-header">
+            <div class="panel-title">{title}</div>
+            {meta_html}
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
 
 def _panel_end() -> None:
-    st.markdown("</div>", unsafe_allow_html=True)
+    return None
 
 
 def _pie_layout(fig: go.Figure, height: int = 280) -> None:

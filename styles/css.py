@@ -61,7 +61,7 @@ def inject_global_css():
             font-family: var(--font-body) !important;
         }
 
-        #MainMenu, footer, header {
+        #MainMenu, footer {
             visibility: hidden;
         }
 
